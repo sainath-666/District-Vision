@@ -3,20 +3,32 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Andhra Pradesh Vision Outreach Program API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: dashboard
+    description: Dashboard summary and analytics
+  - name: districts
+    description: District management and statistics
+  - name: patients
+    description: Patient management
+  - name: examinations
+    description: Eye examination records
+  - name: spectacles
+    description: Spectacle orders and distribution
+  - name: reports
+    description: Reporting and analytics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +36,383 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get overall program summary statistics
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /districts:
+    get:
+      operationId: listDistricts
+      tags: [districts]
+      summary: List all 26 districts with screening stats
+      responses:
+        "200":
+          description: List of districts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/District"
+
+  /districts/{id}:
+    get:
+      operationId: getDistrict
+      tags: [districts]
+      summary: Get detailed stats for a specific district
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: District details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DistrictDetail"
+        "404":
+          description: District not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /patients:
+    get:
+      operationId: listPatients
+      tags: [patients]
+      summary: List patients with optional filters
+      parameters:
+        - name: districtId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [screened, examined, prescribed, delivered]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Paginated patients list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientListResponse"
+    post:
+      operationId: createPatient
+      tags: [patients]
+      summary: Register a new patient
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePatientBody"
+      responses:
+        "201":
+          description: Patient created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+
+  /patients/{id}:
+    get:
+      operationId: getPatient
+      tags: [patients]
+      summary: Get a patient by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Patient details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updatePatient
+      tags: [patients]
+      summary: Update patient information
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePatientBody"
+      responses:
+        "200":
+          description: Updated patient
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+
+  /examinations:
+    get:
+      operationId: listExaminations
+      tags: [examinations]
+      summary: List eye examinations
+      parameters:
+        - name: patientId
+          in: query
+          schema:
+            type: integer
+        - name: districtId
+          in: query
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Paginated examinations list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExaminationListResponse"
+    post:
+      operationId: createExamination
+      tags: [examinations]
+      summary: Create a new eye examination record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateExaminationBody"
+      responses:
+        "201":
+          description: Examination created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Examination"
+
+  /examinations/{id}:
+    get:
+      operationId: getExamination
+      tags: [examinations]
+      summary: Get an examination by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Examination details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Examination"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateExamination
+      tags: [examinations]
+      summary: Update an examination record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateExaminationBody"
+      responses:
+        "200":
+          description: Updated examination
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Examination"
+
+  /spectacles:
+    get:
+      operationId: listSpectacleOrders
+      tags: [spectacles]
+      summary: List spectacle orders
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, manufacturing, dispatched, delivered]
+        - name: districtId
+          in: query
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Paginated spectacle orders
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpectacleOrderListResponse"
+    post:
+      operationId: createSpectacleOrder
+      tags: [spectacles]
+      summary: Create a spectacle order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSpectacleOrderBody"
+      responses:
+        "201":
+          description: Spectacle order created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpectacleOrder"
+
+  /spectacles/{id}:
+    get:
+      operationId: getSpectacleOrder
+      tags: [spectacles]
+      summary: Get a spectacle order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Spectacle order details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpectacleOrder"
+    put:
+      operationId: updateSpectacleOrder
+      tags: [spectacles]
+      summary: Update spectacle order status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSpectacleOrderBody"
+      responses:
+        "200":
+          description: Updated spectacle order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpectacleOrder"
+
+  /reports/district-summary:
+    get:
+      operationId: getDistrictSummaryReport
+      tags: [reports]
+      summary: Get a report grouped by all districts
+      responses:
+        "200":
+          description: District summary report
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DistrictReportRow"
+
+  /reports/monthly-trend:
+    get:
+      operationId: getMonthlyTrend
+      tags: [reports]
+      summary: Get monthly screening and delivery trends
+      parameters:
+        - name: months
+          in: query
+          schema:
+            type: integer
+            default: 6
+      responses:
+        "200":
+          description: Monthly trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthlyTrendRow"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +420,674 @@ components:
       properties:
         status:
           type: string
+      required: [status]
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required: [error, message]
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalPatients:
+          type: integer
+        totalScreened:
+          type: integer
+        totalExamined:
+          type: integer
+        totalPrescribed:
+          type: integer
+        totalSpectaclesDelivered:
+          type: integer
+        districtsActive:
+          type: integer
+        totalDistricts:
+          type: integer
+        deliveryRate:
+          type: number
+        avgDeliveryDays:
+          type: number
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityItem"
       required:
+        - totalPatients
+        - totalScreened
+        - totalExamined
+        - totalPrescribed
+        - totalSpectaclesDelivered
+        - districtsActive
+        - totalDistricts
+        - deliveryRate
+        - avgDeliveryDays
+        - recentActivity
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [screening, examination, prescription, delivery]
+        description:
+          type: string
+        districtName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, type, description, districtName, createdAt]
+
+    District:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        region:
+          type: string
+        population:
+          type: integer
+        totalScreened:
+          type: integer
+        totalExamined:
+          type: integer
+        totalPrescribed:
+          type: integer
+        totalDelivered:
+          type: integer
+        status:
+          type: string
+          enum: [active, inactive, pending]
+      required:
+        - id
+        - name
+        - region
+        - population
+        - totalScreened
+        - totalExamined
+        - totalPrescribed
+        - totalDelivered
         - status
 
+    DistrictDetail:
+      allOf:
+        - $ref: "#/components/schemas/District"
+        - type: object
+          properties:
+            monthlyTrend:
+              type: array
+              items:
+                $ref: "#/components/schemas/MonthlyTrendRow"
+            recentPatients:
+              type: array
+              items:
+                $ref: "#/components/schemas/Patient"
+          required: [monthlyTrend, recentPatients]
+
+    Patient:
+      type: object
+      properties:
+        id:
+          type: integer
+        patientCode:
+          type: string
+        name:
+          type: string
+        age:
+          type: integer
+        gender:
+          type: string
+          enum: [male, female, other]
+        phone:
+          type: string
+        address:
+          type: string
+        districtId:
+          type: integer
+        districtName:
+          type: string
+        status:
+          type: string
+          enum: [screened, examined, prescribed, delivered]
+        referredBy:
+          type: string
+          nullable: true
+        hasDiabetes:
+          type: boolean
+        hasHypertension:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - patientCode
+        - name
+        - age
+        - gender
+        - phone
+        - address
+        - districtId
+        - districtName
+        - status
+        - hasDiabetes
+        - hasHypertension
+        - createdAt
+        - updatedAt
+
+    PatientListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Patient"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required: [data, total, page, limit]
+
+    CreatePatientBody:
+      type: object
+      properties:
+        name:
+          type: string
+        age:
+          type: integer
+        gender:
+          type: string
+          enum: [male, female, other]
+        phone:
+          type: string
+        address:
+          type: string
+        districtId:
+          type: integer
+        referredBy:
+          type: string
+          nullable: true
+        hasDiabetes:
+          type: boolean
+        hasHypertension:
+          type: boolean
+      required:
+        - name
+        - age
+        - gender
+        - phone
+        - address
+        - districtId
+        - hasDiabetes
+        - hasHypertension
+
+    UpdatePatientBody:
+      type: object
+      properties:
+        name:
+          type: string
+        age:
+          type: integer
+        gender:
+          type: string
+          enum: [male, female, other]
+        phone:
+          type: string
+        address:
+          type: string
+        districtId:
+          type: integer
+        referredBy:
+          type: string
+          nullable: true
+        hasDiabetes:
+          type: boolean
+        hasHypertension:
+          type: boolean
+        status:
+          type: string
+          enum: [screened, examined, prescribed, delivered]
+
+    Examination:
+      type: object
+      properties:
+        id:
+          type: integer
+        patientId:
+          type: integer
+        patientName:
+          type: string
+        examinedBy:
+          type: string
+        designation:
+          type: string
+        examDate:
+          type: string
+          format: date
+        districtId:
+          type: integer
+        districtName:
+          type: string
+        # Visual Acuity
+        odUcva:
+          type: string
+          nullable: true
+        osUcva:
+          type: string
+          nullable: true
+        odBcva:
+          type: string
+          nullable: true
+        osBcva:
+          type: string
+          nullable: true
+        odPinhole:
+          type: string
+          nullable: true
+        osPinhole:
+          type: string
+          nullable: true
+        # Refraction OD
+        odSphere:
+          type: string
+          nullable: true
+        odCylinder:
+          type: string
+          nullable: true
+        odAxis:
+          type: string
+          nullable: true
+        odAdd:
+          type: string
+          nullable: true
+        # Refraction OS
+        osSphere:
+          type: string
+          nullable: true
+        osCylinder:
+          type: string
+          nullable: true
+        osAxis:
+          type: string
+          nullable: true
+        osAdd:
+          type: string
+          nullable: true
+        # Lens type
+        lensType:
+          type: string
+          enum: [single_vision_distance, single_vision_near, bifocal, progressive]
+          nullable: true
+        # IOP
+        odIop:
+          type: string
+          nullable: true
+        osIop:
+          type: string
+          nullable: true
+        # Diagnosis
+        diagnosis:
+          type: string
+          nullable: true
+        treatment:
+          type: string
+          nullable: true
+        remarks:
+          type: string
+          nullable: true
+        needsReferral:
+          type: boolean
+        referralHospital:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - patientId
+        - patientName
+        - examinedBy
+        - designation
+        - examDate
+        - districtId
+        - districtName
+        - needsReferral
+        - createdAt
+
+    ExaminationListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Examination"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required: [data, total, page, limit]
+
+    CreateExaminationBody:
+      type: object
+      properties:
+        patientId:
+          type: integer
+        examinedBy:
+          type: string
+        designation:
+          type: string
+        examDate:
+          type: string
+          format: date
+        odUcva:
+          type: string
+          nullable: true
+        osUcva:
+          type: string
+          nullable: true
+        odBcva:
+          type: string
+          nullable: true
+        osBcva:
+          type: string
+          nullable: true
+        odPinhole:
+          type: string
+          nullable: true
+        osPinhole:
+          type: string
+          nullable: true
+        odSphere:
+          type: string
+          nullable: true
+        odCylinder:
+          type: string
+          nullable: true
+        odAxis:
+          type: string
+          nullable: true
+        odAdd:
+          type: string
+          nullable: true
+        osSphere:
+          type: string
+          nullable: true
+        osCylinder:
+          type: string
+          nullable: true
+        osAxis:
+          type: string
+          nullable: true
+        osAdd:
+          type: string
+          nullable: true
+        lensType:
+          type: string
+          enum: [single_vision_distance, single_vision_near, bifocal, progressive]
+          nullable: true
+        odIop:
+          type: string
+          nullable: true
+        osIop:
+          type: string
+          nullable: true
+        diagnosis:
+          type: string
+          nullable: true
+        treatment:
+          type: string
+          nullable: true
+        remarks:
+          type: string
+          nullable: true
+        needsReferral:
+          type: boolean
+        referralHospital:
+          type: string
+          nullable: true
+      required: [patientId, examinedBy, designation, examDate, needsReferral]
+
+    UpdateExaminationBody:
+      type: object
+      properties:
+        examinedBy:
+          type: string
+        designation:
+          type: string
+        examDate:
+          type: string
+          format: date
+        odUcva:
+          type: string
+          nullable: true
+        osUcva:
+          type: string
+          nullable: true
+        odBcva:
+          type: string
+          nullable: true
+        osBcva:
+          type: string
+          nullable: true
+        odPinhole:
+          type: string
+          nullable: true
+        osPinhole:
+          type: string
+          nullable: true
+        odSphere:
+          type: string
+          nullable: true
+        odCylinder:
+          type: string
+          nullable: true
+        odAxis:
+          type: string
+          nullable: true
+        odAdd:
+          type: string
+          nullable: true
+        osSphere:
+          type: string
+          nullable: true
+        osCylinder:
+          type: string
+          nullable: true
+        osAxis:
+          type: string
+          nullable: true
+        osAdd:
+          type: string
+          nullable: true
+        lensType:
+          type: string
+          enum: [single_vision_distance, single_vision_near, bifocal, progressive]
+          nullable: true
+        odIop:
+          type: string
+          nullable: true
+        osIop:
+          type: string
+          nullable: true
+        diagnosis:
+          type: string
+          nullable: true
+        treatment:
+          type: string
+          nullable: true
+        remarks:
+          type: string
+          nullable: true
+        needsReferral:
+          type: boolean
+        referralHospital:
+          type: string
+          nullable: true
+
+    SpectacleOrder:
+      type: object
+      properties:
+        id:
+          type: integer
+        orderCode:
+          type: string
+        patientId:
+          type: integer
+        patientName:
+          type: string
+        examinationId:
+          type: integer
+        districtId:
+          type: integer
+        districtName:
+          type: string
+        lensType:
+          type: string
+          enum: [single_vision_distance, single_vision_near, bifocal, progressive]
+        status:
+          type: string
+          enum: [pending, manufacturing, dispatched, delivered]
+        orderedAt:
+          type: string
+          format: date-time
+        expectedDelivery:
+          type: string
+          format: date
+          nullable: true
+        deliveredAt:
+          type: string
+          format: date-time
+          nullable: true
+        deliveryDays:
+          type: integer
+          nullable: true
+        smsAlertSent:
+          type: boolean
+        remarks:
+          type: string
+          nullable: true
+      required:
+        - id
+        - orderCode
+        - patientId
+        - patientName
+        - examinationId
+        - districtId
+        - districtName
+        - lensType
+        - status
+        - orderedAt
+        - smsAlertSent
+
+    SpectacleOrderListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpectacleOrder"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required: [data, total, page, limit]
+
+    CreateSpectacleOrderBody:
+      type: object
+      properties:
+        patientId:
+          type: integer
+        examinationId:
+          type: integer
+        lensType:
+          type: string
+          enum: [single_vision_distance, single_vision_near, bifocal, progressive]
+        remarks:
+          type: string
+          nullable: true
+      required: [patientId, examinationId, lensType]
+
+    UpdateSpectacleOrderBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, manufacturing, dispatched, delivered]
+        deliveredAt:
+          type: string
+          format: date-time
+          nullable: true
+        smsAlertSent:
+          type: boolean
+        remarks:
+          type: string
+          nullable: true
+
+    DistrictReportRow:
+      type: object
+      properties:
+        districtId:
+          type: integer
+        districtName:
+          type: string
+        region:
+          type: string
+        totalPatients:
+          type: integer
+        totalScreened:
+          type: integer
+        totalExamined:
+          type: integer
+        totalPrescribed:
+          type: integer
+        totalDelivered:
+          type: integer
+        deliveryRate:
+          type: number
+        avgDeliveryDays:
+          type: number
+          nullable: true
+      required:
+        - districtId
+        - districtName
+        - region
+        - totalPatients
+        - totalScreened
+        - totalExamined
+        - totalPrescribed
+        - totalDelivered
+        - deliveryRate
+
+    MonthlyTrendRow:
+      type: object
+      properties:
+        month:
+          type: string
+        screened:
+          type: integer
+        examined:
+          type: integer
+        prescribed:
+          type: integer
+        delivered:
+          type: integer
+      required: [month, screened, examined, prescribed, delivered]

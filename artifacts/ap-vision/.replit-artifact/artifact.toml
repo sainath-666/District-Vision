@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "AP Vision Outreach"
+version = "1.0.0"
+id = "artifacts/ap-vision"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21370
+
+[services.development]
+run = "pnpm --filter @workspace/ap-vision run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ap-vision", "run", "build" ]
+publicDir = "artifacts/ap-vision/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21370"
+BASE_PATH = "/"
